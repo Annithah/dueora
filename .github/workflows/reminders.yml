@@ -1,0 +1,48 @@
+name: Reminders
+
+# The cloud backend (Vercel, D42) has no always-on worker. Every 15 minutes this calls
+# /internal/tick, which plans the current reminder slot and sends what is due. Calls are
+# idempotent (dedupe keys + job leases), so a late or doubled run never sends twice.
+# Vercel Cron also calls it once a day as a fallback.
+
+on:
+  schedule:
+    - cron: '*/15 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: reminders
+  cancel-in-progress: false
+
+jobs:
+  tick:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: docs/api.json
+          sparse-checkout-cone-mode: false
+
+      - name: Call the reminder tick
+        env:
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+        run: |
+          cloud=$(jq -r '.cloud // false' docs/api.json)
+          url=$(jq -r '.apiUrl' docs/api.json)
+          if [ "$cloud" != "true" ]; then
+            echo "docs/api.json does not point at the cloud backend; nothing to do."
+            exit 0
+          fi
+          auth=()
+          if [ -n "$CRON_SECRET" ]; then auth=(-H "Authorization: Bearer $CRON_SECRET"); fi
+          code=$(curl -sS -o body.json -w '%{http_code}' -X POST "${auth[@]}" --max-time 300 "$url/internal/tick")
+          cat body.json; echo
+          # 429 = another caller ran it less than a minute ago: fine.
+          if [ "$code" != "200" ] && [ "$code" != "202" ] && [ "$code" != "429" ]; then
+            echo "::error::Tick failed with HTTP $code"
+            exit 1
+          fi

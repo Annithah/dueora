@@ -4,9 +4,21 @@
 #
 # Usage (from the repo root):  powershell -ExecutionPolicy Bypass -File scripts\start-server.ps1
 # Stop with Ctrl+C. Keep this PC on and online: reminders are only sent while the server runs.
+# Superseded by scripts\move-to-cloud.ps1 (D42): once the cloud is in use this script refuses to start.
+
+param(
+  # Start anyway after the move to the cloud (D42). The PC data is then out of date: only for recovery.
+  [switch]$Force
+)
 
 $ErrorActionPreference = 'Stop'
 $Repo = Split-Path -Parent $PSScriptRoot
+
+# After scripts\move-to-cloud.ps1 the cloud holds the live data. Running here too would split it in two.
+$published = Join-Path $Repo 'docs\api.json'
+if ((Test-Path $published) -and ((Get-Content $published -Raw) -match '"cloud"\s*:\s*true') -and -not $Force) {
+  throw 'DueOra now runs in the cloud (docs/api.json). This PC server is no longer needed. Use -Force only for recovery.'
+}
 $Backend = Join-Path $Repo 'backend'
 # Outside OneDrive on purpose: syncing a live SQLite file corrupts it and makes writes slow.
 $Data = Join-Path $env:USERPROFILE 'DueOraServer'

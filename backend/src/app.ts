@@ -10,13 +10,14 @@ import type { AppContext } from './context.js';
 import { errorHandler, notFoundHandler } from './http/middleware/errorHandler.js';
 import { healthRouter } from './routes/health.js';
 import { apiRouter } from './routes/index.js';
+import { tickRouter } from './routes/tick.js';
 
 export function createApp(ctx: AppContext): Express {
   const app = express();
   const { env } = ctx;
 
   app.disable('x-powered-by');
-  // Behind Render/Railway's proxy: trust the first hop so rate limiting sees the real IP.
+  // Behind Vercel's (or Render/Railway's) proxy: trust the first hop so rate limiting sees the real IP.
   app.set('trust proxy', env.NODE_ENV === 'production' ? 1 : false);
 
   app.use(
@@ -50,6 +51,7 @@ export function createApp(ctx: AppContext): Express {
   }
 
   app.use(healthRouter(ctx));
+  if (env.SERVERLESS) app.use(tickRouter(ctx));
   app.use('/api/v1', apiRouter(ctx));
 
   app.use(notFoundHandler);

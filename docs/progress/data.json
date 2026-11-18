@@ -1,10 +1,10 @@
 {
-  "updatedAt": "2026-11-17T22:12:40.024Z",
+  "updatedAt": "2026-11-18T08:04:21.843Z",
   "version": "1.1.0",
   "overall": 91,
   "counts": {
-    "Done": 37,
-    "In progress": 1,
+    "Done": 38,
+    "In progress": 2,
     "Not started": 0,
     "Blocked": 3
   },
@@ -54,16 +54,16 @@
     {
       "key": "7",
       "label": "Part 7 — Notifications",
-      "done": 5,
-      "total": 6,
-      "percent": 83
+      "done": 6,
+      "total": 7,
+      "percent": 86
     },
     {
       "key": "8",
       "label": "Part 8 — AI, verification and release",
-      "done": 12.5,
-      "total": 15,
-      "percent": 83
+      "done": 13,
+      "total": 16,
+      "percent": 81
     }
   ],
   "byArea": [
@@ -91,22 +91,22 @@
     {
       "key": "notifications",
       "label": "Notifications",
-      "done": 5,
-      "total": 6,
-      "percent": 83
+      "done": 6,
+      "total": 7,
+      "percent": 86
     },
     {
       "key": "release",
       "label": "Release",
-      "done": 6,
-      "total": 7,
-      "percent": 86
+      "done": 6.5,
+      "total": 8,
+      "percent": 81
     }
   ],
   "waiting": [
     "Switch on GitHub Pages: sign in on github.com → `Annithah/dueora` → Settings → Pages → Source: **GitHub Actions** (or log in `gh` with `! & \"$env:LOCALAPPDATA\\gh-cli\\bin\\gh.exe\" auth login` and Claude does it). The repo is already public.",
-    "Keep this PC on and online, and run `scripts\\start-server.ps1` after every restart — the backend (SQLite) runs here behind a free Cloudflare tunnel (D41).",
-    "Optional keys in `%USERPROFILE%\\DueOraServer\\server.env`: `RESEND_API_KEY` + a verified sending domain (`EMAIL_FROM`) so password-reset codes and invites are emailed, `GEMINI_API_KEY` for DueOra AI, optional `SENTRY_DSN`.",
+    "**Move the backend to the free cloud so the PC can be off (D42):** stop `scripts\\start-server.ps1` (Ctrl+C), then run `powershell -ExecutionPolicy Bypass -File scripts\\move-to-cloud.ps1` once. It opens a browser to sign in to Vercel and asks you to add a free Neon database (choose Free + Frankfurt); everything else is automatic. Optional afterwards: GitHub → Settings → Secrets → Actions → `CRON_SECRET` = the `CLOUD_CRON_SECRET` line in `server.env`.",
+    "Optional keys in `%USERPROFILE%\\DueOraServer\\server.env` (before the move; after it, set them in Vercel → dueora-api → Settings → Environment Variables): `RESEND_API_KEY` + a verified sending domain (`EMAIL_FROM`) so password-reset codes and invites are emailed, `GEMINI_API_KEY` for DueOra AI, optional `SENTRY_DSN`.",
     "Firebase project for Android push: upload `google-services.json` to EAS as the `GOOGLE_SERVICES_JSON` file variable, then rebuild the APK.",
     "Later, for the Play Store only: a Google Play Console account (US$25) — see `docs/PLAY_STORE.md`."
   ],
@@ -357,6 +357,20 @@
       "proof": "D41, `scripts/start-server.ps1`, `/health` ok"
     },
     {
+      "name": "Backend runs without the PC: Vercel + Neon Postgres, data copy, one-command move",
+      "part": 8,
+      "area": "release",
+      "status": "In progress",
+      "proof": "D42, `npm run cloud:rehearse` 14/14; waiting on the owner to run `scripts/move-to-cloud.ps1` (Vercel sign-in)"
+    },
+    {
+      "name": "Reminders without an always-on worker (`/internal/tick` every 15 min from GitHub Actions)",
+      "part": 7,
+      "area": "notifications",
+      "status": "Done",
+      "proof": "D42, `test/tick.test.ts`, `.github/workflows/reminders.yml`"
+    },
+    {
       "name": "Android APK 1.1.0 (EAS preview build)",
       "part": 8,
       "area": "release",
@@ -401,6 +415,16 @@
   ],
   "commits": [
     {
+      "hash": "c2a8b1f",
+      "date": "2026-11-18T06:43:15+02:00",
+      "subject": "chore: server address 2026-11-18T04:43:14Z [skip ci]"
+    },
+    {
+      "hash": "19a091f",
+      "date": "2026-11-18T00:12:48+02:00",
+      "subject": "release: DueOra 1.1.0 APK from EAS, install link and QR code"
+    },
+    {
       "hash": "49a7898",
       "date": "2026-11-18T00:11:42+02:00",
       "subject": "chore: server address 2026-11-17T22:11:41Z [skip ci]"
@@ -439,16 +463,6 @@
       "hash": "0ea8bcf",
       "date": "2026-11-17T19:58:38+02:00",
       "subject": "feat: progress page, install page and QR code published via GitHub Pages"
-    },
-    {
-      "hash": "b5522de",
-      "date": "2026-11-17T19:44:21+02:00",
-      "subject": "test(mobile): Maestro end-to-end flows for sign-up, bills, payments and appearance"
-    },
-    {
-      "hash": "d57fb96",
-      "date": "2026-11-17T19:44:20+02:00",
-      "subject": "docs: privacy policy, terms of use and Play Store preparation"
     }
   ],
   "tests": {

@@ -1,0 +1,18 @@
+# Allowlist: only what the Vercel build needs. Local databases, .env files and secrets never upload.
+/*
+!api
+!src
+!prisma
+!scripts
+!public
+!package.json
+!package-lock.json
+!prisma.config.ts
+!tsconfig.json
+!tsconfig.build.json
+!vercel.json
+src/generated
+src/**/*.test.ts
+**/*.db
+**/*.db-*
+**/.env*

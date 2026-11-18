@@ -1,5 +1,18 @@
 # Deployment
 
+> **Current setup (18 Nov 2026, D42): free cloud, the PC can be off.** Run once, from the repo root, after stopping
+> `scripts\start-server.ps1`:
+>
+> ```powershell
+> powershell -ExecutionPolicy Bypass -File scripts\move-to-cloud.ps1
+> ```
+>
+> It signs in to Vercel (browser), creates the `dueora-api` project, adds a free Neon Postgres database (pick
+> **Free** and **Frankfurt**), copies the server secrets and all the data, deploys, checks `/health` and points the
+> app at the new address through `docs/api.json`. Phones switch by themselves within about 5 minutes. Reminders are
+> sent by `.github/workflows/reminders.yml` every 15 minutes. To rehearse it locally first: `npm --prefix backend run
+> cloud:rehearse`. The sections below describe the older always-on container options (Render, Railway).
+
 Step-by-step guide to run DueOra for real: the API and the reminder worker in one always-on container,
 the SQLite database on a persistent disk, email through Resend, push through Expo + Firebase, and an
 Android test APK built with EAS.

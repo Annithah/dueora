@@ -15,7 +15,7 @@ function sqlitePath(url: string): string {
  * Create a Prisma client with the right driver adapter for the URL:
  * `file:` → SQLite (development/tests), `postgres(ql)://` → Postgres (production).
  */
-export function createDb(databaseUrl: string): Db {
+export function createDb(databaseUrl: string, opts: { poolMax?: number } = {}): Db {
   if (databaseUrl.startsWith('file:')) {
     // WAL lets the API and the worker (separate processes) read while the other writes.
     // journal_mode is stored in the file, so set it once with a direct connection.
@@ -28,7 +28,8 @@ export function createDb(databaseUrl: string): Db {
     return db;
   }
   if (/^postgres(ql)?:\/\//.test(databaseUrl)) {
-    return new PrismaClient({ adapter: new PrismaPg({ connectionString: databaseUrl }) });
+    const max = opts.poolMax;
+    return new PrismaClient({ adapter: new PrismaPg({ connectionString: databaseUrl, ...(max ? { max } : {}) }) });
   }
   throw new Error('DATABASE_URL must start with file: (SQLite) or postgres:// (PostgreSQL)');
 }

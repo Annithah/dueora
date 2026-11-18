@@ -46,6 +46,8 @@ Details and reasons are in `DECISIONS.md`; the day-by-day checklist is in `PROGR
 | Legal pages (privacy policy, terms) | 8 | release | Done | `docs/legal/` |
 | Maestro end-to-end flows | 8 | mobile | In progress | flows written in `mobile/e2e/`; not run (no emulator on the build machine) |
 | Production backend over HTTPS (this PC, SQLite, Cloudflare tunnel) | 8 | release | Done | D41, `scripts/start-server.ps1`, `/health` ok |
+| Backend runs without the PC: Vercel + Neon Postgres, data copy, one-command move | 8 | release | In progress | D42, `npm run cloud:rehearse` 14/14; waiting on the owner to run `scripts/move-to-cloud.ps1` (Vercel sign-in) |
+| Reminders without an always-on worker (`/internal/tick` every 15 min from GitHub Actions) | 7 | notifications | Done | D42, `test/tick.test.ts`, `.github/workflows/reminders.yml` |
 | Android APK 1.1.0 (EAS preview build) | 8 | release | Done | EAS build `b44ba31b`, APK link in `docs/INSTALL.md` |
 | GitHub Release v1.1.0 with the APK | 8 | release | Blocked | needs `gh` login; the EAS APK link is used meanwhile |
 | Install guide and QR code | 8 | release | Done | `docs/INSTALL.md`, `docs/install-qr.png` |

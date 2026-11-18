@@ -290,8 +290,8 @@ emulator not installed.
 ## Waiting on Anii
 
 1. Switch on GitHub Pages: sign in on github.com → `Annithah/dueora` → Settings → Pages → Source: **GitHub Actions** (or log in `gh` with `! & "$env:LOCALAPPDATA\gh-cli\bin\gh.exe" auth login` and Claude does it). The repo is already public.
-2. Keep this PC on and online, and run `scripts\start-server.ps1` after every restart — the backend (SQLite) runs here behind a free Cloudflare tunnel (D41).
-3. Optional keys in `%USERPROFILE%\DueOraServer\server.env`: `RESEND_API_KEY` + a verified sending domain (`EMAIL_FROM`) so password-reset codes and invites are emailed, `GEMINI_API_KEY` for DueOra AI, optional `SENTRY_DSN`.
+2. **Move the backend to the free cloud so the PC can be off (D42):** stop `scripts\start-server.ps1` (Ctrl+C), then run `powershell -ExecutionPolicy Bypass -File scripts\move-to-cloud.ps1` once. It opens a browser to sign in to Vercel and asks you to add a free Neon database (choose Free + Frankfurt); everything else is automatic. Optional afterwards: GitHub → Settings → Secrets → Actions → `CRON_SECRET` = the `CLOUD_CRON_SECRET` line in `server.env`.
+3. Optional keys in `%USERPROFILE%\DueOraServer\server.env` (before the move; after it, set them in Vercel → dueora-api → Settings → Environment Variables): `RESEND_API_KEY` + a verified sending domain (`EMAIL_FROM`) so password-reset codes and invites are emailed, `GEMINI_API_KEY` for DueOra AI, optional `SENTRY_DSN`.
 4. Firebase project for Android push: upload `google-services.json` to EAS as the `GOOGLE_SERVICES_JSON` file variable, then rebuild the APK.
 5. Later, for the Play Store only: a Google Play Console account (US$25) — see `docs/PLAY_STORE.md`.
 
@@ -306,3 +306,16 @@ emulator not installed.
 - [x] Overdue pulse was already in `StatusBadge` (reduced-motion aware)
 - [ ] GitHub Pages switched on — needs `gh auth login`
 - [ ] Backend deploy → APK → GitHub Release v1.1.0 — needs hosting (see Waiting on Anii)
+
+## Done this session (18 Nov 2026) — the app no longer needs the PC (D42)
+- [x] Vercel serverless entry (`backend/src/vercel.ts`, `backend/api/index.js`, `backend/vercel.json`), Postgres build (`scripts/vercel-build.mjs`), upload allowlist (`.vercelignore`: no `.db`, no `.env`)
+- [x] Reminder worker without a server process: `POST /internal/tick` (`SERVERLESS=true`, `CRON_SECRET`), GitHub Actions every 15 minutes (`.github/workflows/reminders.yml`) + Vercel Cron daily — `test/tick.test.ts`
+- [x] SQLite → Postgres copy (`npm run db:copy-to-postgres`): one transaction, foreign-key order, refuses a non-empty target, counts checked
+- [x] `npm run cloud:rehearse`: realistic data → PGlite Postgres → Vercel entry; 14/14 checks (sign-in, bills, reference reveal, payment, reports, PDF + Excel, alerts, reminder tick)
+- [x] `DATABASE_POOL_MAX`; settings are trimmed (a pasted trailing newline can't break decryption); misconfiguration answers a clear 500 instead of crashing
+- [x] `scripts/move-to-cloud.ps1` (one command for the owner) and `start-server.ps1` refuses to run once the cloud is live
+- [ ] Run `scripts/move-to-cloud.ps1` — needs the owner's Vercel sign-in and the free Neon database (Claude's Vercel connector is read-only for projects; downloading tools from npm is blocked here)
+- [~] Push on a physical phone — still needs Firebase (`google-services.json`); on-phone backup reminders already work without it
+- [~] Live DueOra AI — needs `GEMINI_API_KEY` (set in Vercel after the move)
+- [ ] GitHub Release v1.1.0, GitHub Pages — need `gh auth login`
+- [ ] Maestro flows — need an Android emulator or phone

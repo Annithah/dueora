@@ -388,3 +388,29 @@ the master prompt, the brief wins.
 **Consequences:** the app works and reminders are sent only while the PC is on and online. After a restart phones find
 the new address within about 5 minutes (GitHub's raw-file cache). Links in emails sent before a restart stop working.
 `render.yaml` and the Postgres build stay in the repo as unused options.
+
+## D42 — Cloud backend that does not need the PC: Vercel + Neon Postgres + scheduled ticks (supersedes D41; 18 Nov 2026)
+**Context:** the owner wants the app to keep working when the PC is off, without Render and without paying.
+**Decision:**
+- The API runs as one Vercel function (Hobby plan, free): `backend/api/index.js` → `dist/vercel.js`, which builds the
+  Express app once per instance. `backend/vercel.json` rewrites every path to it, region `fra1`.
+- The data moves to Neon Postgres (free plan, connected through the Vercel Storage tab). The Postgres schema and
+  migrations already existed (D1); `scripts/vercel-build.mjs` generates the Postgres client and applies migrations on
+  every deploy (direct URL), the app uses the pooled URL. SQLite cannot live on a serverless host (no disk).
+- No always-on worker: `POST /internal/tick` (mounted only with `SERVERLESS=true`) runs one worker cycle. GitHub
+  Actions calls it every 15 minutes (`.github/workflows/reminders.yml`, free for a public repo) and Vercel Cron once a
+  day. Calls with `CRON_SECRET` always run; calls without it at most once a minute per instance. Reminders keep their
+  dedupe keys and job leases, so late or doubled calls never send twice.
+- `scripts/move-to-cloud.ps1` does the move under the owner's own Vercel login: creates/links the project, adds Neon,
+  copies the secrets from `server.env` (same `ACCOUNT_REF_SECRET`, so stored references still decrypt), backs up the
+  SQLite file, copies every table in one transaction (`scripts/copy-sqlite-to-postgres.mjs`, refuses a non-empty
+  target), deploys, checks `/health`, then writes `docs/api.json` with `"cloud": true`. Installed apps switch by
+  themselves through discovery (D41); no new APK.
+- `scripts/start-server.ps1` refuses to start once `docs/api.json` says `cloud` (unless `-Force`), so the data is never
+  split between the PC and the cloud.
+- `npm run cloud:rehearse` proves the whole path on this PC without any account (PGlite): realistic data copied,
+  sign-in, bills, reference reveal, payments, reports, PDF/Excel exports, alerts, the reminder tick (14 checks).
+**Consequences:** nothing depends on the PC once the move is done. Limits of the free plans: Neon suspends after 5
+idle minutes (first request then takes ~1 s), 0.5 GB storage; GitHub may delay scheduled runs by a few minutes and
+pauses schedules after 60 days without commits (a commit or a manual run re-enables them). The move needs the owner's
+Vercel sign-in once: the Vercel connector available to Claude can read the account but cannot create projects.

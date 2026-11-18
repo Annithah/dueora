@@ -54,3 +54,6 @@ Thumbs.db
 
 # Backend test databases
 backend/test/.tmp/
+
+# Vercel CLI link (scripts/move-to-cloud.ps1)
+.vercel/

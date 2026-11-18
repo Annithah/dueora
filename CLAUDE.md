@@ -22,19 +22,21 @@ Bills & renewals tracker: `backend/` (Express 5, Prisma, SQLite by default / Pos
 - `gh` is a portable install: `$env:LOCALAPPDATA\gh-cli\bin\gh.exe`. Docker, Maestro and an Android emulator are
   not installed. EAS CLI is logged in as `anitha_dev`.
 
-## Current status (17 Nov 2026)
+## Current status (18 Nov 2026)
 - **Progress:** see https://annithah.github.io/dueora/progress/ (or `docs/progress/index.html` after
   `npm run progress`). All Finalize Parts 1–7 done; Part 8 AI done; Sentry, legal pages, Play Store notes, Maestro
   flows (not run), progress page, install page and QR code done.
-- **Hosting (D41):** SQLite only, no Render. The backend runs on the owner's PC via `scripts/start-server.ps1`
-  (data in `%USERPROFILE%\DueOraServer`, free Cloudflare quick tunnel, address published to `docs/api.json`, which
-  the app reads). EAS `preview` has `EXPO_PUBLIC_API_URL` and `EXPO_PUBLIC_API_DISCOVERY_URL`.
-- **Blocked on the owner** (full list in `PROGRESS.md` → "Waiting on Anii"): switch on GitHub Pages or `gh auth
-  login`; keep the PC on; optional email/AI keys; Firebase for push.
+- **Hosting (D42, supersedes D41):** free cloud so the PC can be off. Vercel function (`backend/vercel.json`,
+  `src/vercel.ts`) + Neon Postgres + `/internal/tick` called every 15 min by `.github/workflows/reminders.yml`.
+  The move is one owner command: `scripts/move-to-cloud.ps1` (Vercel sign-in, Neon, secrets, data copy, deploy,
+  `docs/api.json` with `"cloud": true`). Until it runs, the PC server (`scripts/start-server.ps1`, D41) is still live;
+  afterwards that script refuses to start. `npm --prefix backend run cloud:rehearse` proves the path locally (PGlite).
+- **Blocked on the owner** (full list in `PROGRESS.md` → "Waiting on Anii"): run `scripts/move-to-cloud.ps1`;
+  `gh auth login` for Pages and the release; optional email/AI keys; Firebase for push.
 - **Next session:**
-  1. Once `gh` is logged in: enable Pages with source "GitHub Actions"
-     (`gh api -X POST repos/Annithah/dueora/pages -f build_type=workflow`) and re-run the Progress workflow.
-  2. If not done yet: `gh release create v1.1.0 DueOra-v1.1.0.apk` with the APK from EAS, set `"published": true`
-     plus the EAS build URL/ID in `docs/progress/release.json`, run `npm run progress`.
-  3. Run the Maestro flows in `mobile/e2e/` against the preview APK and fix any label mismatches; verify push on a
-     real phone.
+  1. If `docs/api.json` has `"cloud": true`: check `<apiUrl>/health`, the Reminders workflow runs, and set
+     `GEMINI_API_KEY`/`RESEND_API_KEY` in Vercel if the owner has them. If not: remind the owner to run the move.
+  2. Once `gh` is logged in: enable Pages (`gh api -X POST repos/Annithah/dueora/pages -f build_type=workflow`),
+     `gh release create v1.1.0 DueOra-v1.1.0.apk`, set `"published": true` in `docs/progress/release.json`,
+     `npm run progress`; add the `CRON_SECRET` repo secret from `server.env` (`CLOUD_CRON_SECRET`).
+  3. Run the Maestro flows in `mobile/e2e/` against the preview APK; verify push on a real phone.
